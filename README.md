@@ -1,4 +1,4 @@
-# myapp — clóset digital (ropa, maquillaje, brochas, fragancias)
+# tianguis-app — clóset digital (ropa, maquillaje, brochas, fragancias)
 
 Closet digital: guardas tu ropa, maquillaje, brochas y fragancias, armas
 looks con ellos, y cambias con otra gente lo que ya no te pones.
