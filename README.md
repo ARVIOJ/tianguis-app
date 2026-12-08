@@ -75,6 +75,11 @@ container needed:
 mvn -B verify
 ```
 
+> `JWT_SECRET` has no default outside the `local` profile, and the API
+> refuses to start without one of at least 32 bytes. `docker-compose.yml`
+> sets a development value; to run the API on its own, either export
+> `JWT_SECRET` or start it with `SPRING_PROFILES_ACTIVE=local`.
+
 ---
 
 # Vestidor: cómo está hecho

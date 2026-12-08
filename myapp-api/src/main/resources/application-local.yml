@@ -1,0 +1,16 @@
+# Perfil local: el unico lugar del proyecto donde JWT_SECRET puede traer un
+# valor por omision.
+#
+# Fuera de aqui no hay red de seguridad a proposito. Un secreto por omision
+# en application.yml es un secreto en produccion el dia que alguien se
+# olvide de poner el de verdad, y eso no se nota: la app arranca igual y
+# firma tokens que cualquiera que haya leido el repo puede falsificar.
+# Mejor que no arranque.
+#
+# Para correr la API sola con este perfil:
+#   SPRING_PROFILES_ACTIVE=local ./mvnw -pl myapp-api spring-boot:run
+#
+# docker-compose no lo necesita: ya pasa JWT_SECRET por el entorno.
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-secret-change-this-32bytes}

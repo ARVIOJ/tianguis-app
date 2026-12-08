@@ -31,7 +31,8 @@ server:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:change-this-secret-change-this-secret-32b}
+    # Sin valor por omision: ver application-local.yml. Si falta, la app no arranca.
+    secret: ${JWT_SECRET}
     access-expiration-minutes: 30
     refresh-expiration-days: 7
   mail:
