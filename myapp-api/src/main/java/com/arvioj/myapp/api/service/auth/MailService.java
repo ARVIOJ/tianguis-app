@@ -25,10 +25,11 @@ public class MailService {
                 .source(from)
                 .destination(Destination.builder().toAddresses(to).build())
                 .message(Message.builder()
-                        .subject(Content.builder().data("Tu codigo de acceso").build())
+                        .subject(Content.builder().data("Tu código de acceso a Vestidor").build())
                         .body(Body.builder()
                                 .text(Content.builder()
-                                        .data("Tu codigo de un solo uso es: " + code + "\nExpira en 5 minutos.")
+                                        .data("Tu código de un solo uso para entrar a Vestidor es: " + code
+                                                + "\nExpira en 5 minutos.")
                                         .build())
                                 .build())
                         .build())

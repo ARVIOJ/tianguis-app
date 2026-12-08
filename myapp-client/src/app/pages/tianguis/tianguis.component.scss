@@ -582,3 +582,30 @@ input[type='datetime-local'] { color-scheme: dark; }
 
 .credito a { color: var(--ink-soft); border-bottom: 1px solid var(--hairline-2); }
 .credito a:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ============================================================
+   CRÉDITO DE ASSETS
+   La licencia gratuita de Freepik exige el crédito visible, así que
+   va al pie de la página y no escondido en un README.
+   ============================================================ */
+
+.asset-credit {
+  margin: 48px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+  text-align: center;
+
+  a {
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--hairline-2);
+    text-underline-offset: 2px;
+
+    &:hover,
+    &:focus-visible { color: var(--ink); }
+  }
+}

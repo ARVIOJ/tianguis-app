@@ -35,7 +35,7 @@ app:
     access-expiration-minutes: 30
     refresh-expiration-days: 7
   mail:
-    from: no-reply@myapp.local
+    from: ${MAIL_FROM:no-reply@vestidor.local}
   aws:
     endpoint: ${AWS_ENDPOINT:http://localhost:4566}   # floci en dev; se quita en produccion
     public-endpoint: ${AWS_PUBLIC_ENDPOINT:http://localhost:4566}   # el que ve el navegador para URLs firmadas
