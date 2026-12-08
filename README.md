@@ -68,6 +68,13 @@ docker compose up --build
 Sign-in needs a one-time code: floci "sends" it through SES, so it never reaches
 a real inbox — read it from the API logs (`docker compose logs -f api`).
 
+The tianguis rules are covered by JUnit 5 + Mockito, with no database or
+container needed:
+
+```bash
+mvn -B verify
+```
+
 ---
 
 # Vestidor: cómo está hecho
@@ -312,5 +319,6 @@ revisas `/analytics/cost-per-wear` en Swagger.
    solo se ven con un contador dentro de la app.
 2. Un modo de ver un look terminado como imagen, para poder compartirlo
    fuera de la app.
-3. Pruebas automatizadas del backend: la lógica de match y trueque se ha
-   probado de punta a punta a mano, pero no está en CI.
+3. Pruebas del front: las reglas del tianguis ya están en JUnit y corren
+   con `mvn -B verify`, pero el tablero de looks y el recorte de fondo
+   siguen probados a mano.
