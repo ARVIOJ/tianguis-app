@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="tianguis-001-create-tianguis-stall" author="myapp">
+        <createTable tableName="tianguis_stall">
+            <column name="id" type="SERIAL"><constraints primaryKey="true"/></column>
+            <column name="organization_id" type="INT"><constraints nullable="false" unique="true"/></column>
+            <column name="name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="zone" type="VARCHAR(255)"/>
+            <!-- Recortadas a dos decimales (~1 km) antes de guardarse: el
+                 tianguis solo necesita saber si alguien queda cerca. -->
+            <column name="lat" type="DOUBLE PRECISION"/>
+            <column name="lng" type="DOUBLE PRECISION"/>
+            <column name="open" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="auto_publish_days" type="INT"/>
+            <column name="us_created" type="INT"/>
+            <column name="ts_created" type="TIMESTAMP"/>
+            <column name="us_updated" type="INT"/>
+            <column name="ts_updated" type="TIMESTAMP"/>
+            <column name="us_deleted" type="INT"/>
+            <column name="ts_deleted" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

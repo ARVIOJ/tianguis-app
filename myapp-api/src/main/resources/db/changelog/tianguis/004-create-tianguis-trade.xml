@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="tianguis-004-create-tianguis-trade" author="myapp">
+        <createTable tableName="tianguis_trade">
+            <column name="id" type="SERIAL"><constraints primaryKey="true"/></column>
+            <!-- stall_a siempre es el id menor: asi "tu prenda por la mia" y
+                 "mi prenda por la tuya" son la misma fila. -->
+            <column name="stall_a_id" type="INT"><constraints nullable="false"/></column>
+            <column name="listing_a_id" type="INT"><constraints nullable="false"/></column>
+            <column name="stall_b_id" type="INT"><constraints nullable="false"/></column>
+            <column name="listing_b_id" type="INT"><constraints nullable="false"/></column>
+            <column name="confirmed_a" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="confirmed_b" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="ts_created" type="TIMESTAMP"/>
+            <column name="ts_closed" type="TIMESTAMP"/>
+        </createTable>
+        <addUniqueConstraint tableName="tianguis_trade"
+                             columnNames="listing_a_id, listing_b_id"
+                             constraintName="uq_tianguis_trade_listings"/>
+    </changeSet>
+</databaseChangeLog>

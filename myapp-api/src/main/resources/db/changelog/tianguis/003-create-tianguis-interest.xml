@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="tianguis-003-create-tianguis-interest" author="myapp">
+        <createTable tableName="tianguis_interest">
+            <column name="id" type="SERIAL"><constraints primaryKey="true"/></column>
+            <column name="listing_id" type="INT"><constraints nullable="false"/></column>
+            <column name="from_stall_id" type="INT"><constraints nullable="false"/></column>
+            <column name="ts_created" type="TIMESTAMP"/>
+        </createTable>
+        <addUniqueConstraint tableName="tianguis_interest"
+                             columnNames="listing_id, from_stall_id"
+                             constraintName="uq_tianguis_interest_listing_stall"/>
+        <createIndex tableName="tianguis_interest" indexName="idx_tianguis_interest_from_stall">
+            <column name="from_stall_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

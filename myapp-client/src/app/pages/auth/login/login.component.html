@@ -1,0 +1,108 @@
+<div class="auth">
+  <!-- Fondo: penumbra de estudio + un haz de luz cálida sobre el escenario -->
+  <div class="auth-bg" aria-hidden="true">
+    <span class="auth-beam"></span>
+    <span class="auth-vignette"></span>
+  </div>
+
+  <!-- El panel de vidrio: la mitad izquierda es la que sostiene el formulario,
+       la derecha se deja translúcida para que se siga viendo el fondo. -->
+  <section class="glass">
+    <div class="glass-form">
+      <p class="brand">
+        Vestidor<span class="brand-dot">.</span>
+      </p>
+
+      @if (step() === 'email') {
+        <div class="form-body">
+          <h1 class="form-title">Entra</h1>
+          <p class="form-sub">
+            Sin contraseñas. Dejas tu correo, te mandamos un código de seis dígitos y listo.
+          </p>
+
+          <form (ngSubmit)="requestOtp()">
+            <div class="field">
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder=" "
+                autocomplete="email"
+                inputmode="email"
+                [(ngModel)]="email"
+              />
+              <label for="email">Correo</label>
+            </div>
+
+            <button class="submit" type="submit" [disabled]="!emailValid || busy()">
+              {{ busy() ? 'Enviando…' : 'Enviar código' }}
+            </button>
+          </form>
+
+          <p class="legal">
+            Al entrar aceptas que guardemos las fotos de tu clóset. Puedes borrarlas cuando
+            quieras.
+          </p>
+        </div>
+      } @else {
+        <div class="form-body">
+          <h1 class="form-title">Revisa tu correo</h1>
+          <p class="form-sub">
+            Mandamos seis dígitos a <span class="form-email">{{ email }}</span>.
+          </p>
+
+          <div class="otp" (paste)="onPaste($event)">
+            @for (slot of slots; track slot) {
+              <input
+                #box
+                class="otp-box"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="1"
+                [attr.aria-label]="'Dígito ' + (slot + 1) + ' de 6'"
+                (input)="onDigit($event, slot)"
+                (keydown)="onKey($event, slot)"
+              />
+            }
+          </div>
+
+          <button class="submit" (click)="validateOtp()" [disabled]="!codeComplete() || busy()">
+            {{ busy() ? 'Verificando…' : 'Entrar al clóset' }}
+          </button>
+
+          <p class="legal">
+            ¿No llegó?
+            <a href="#" (click)="$event.preventDefault(); requestOtp()">Reenviar código</a>
+            ·
+            <a href="#" (click)="$event.preventDefault(); backToEmail()">Cambiar correo</a>
+          </p>
+        </div>
+      }
+
+      @if (error()) {
+        <p class="error-text" role="alert">{{ error() }}</p>
+      }
+    </div>
+
+    <!-- Mitad derecha: el escenario. Muestra de qué va la app antes de entrar. -->
+    <div class="glass-stage" aria-hidden="true">
+      <p class="stage-kicker">Temporada 01</p>
+
+      <p class="stage-display">
+        Tu clóset,<br />
+        <em>en papel.</em>
+      </p>
+
+      <div class="clippings">
+        <span class="clipping clipping--1">Seda</span>
+        <span class="clipping clipping--2">Noir</span>
+        <span class="clipping clipping--3">Otoño</span>
+      </div>
+
+      <p class="stage-foot">
+        Recorta cada prenda, arma el look sobre el tapete y descubre qué te pones de verdad.
+      </p>
+    </div>
+  </section>
+</div>

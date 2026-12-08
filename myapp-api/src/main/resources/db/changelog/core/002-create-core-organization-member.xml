@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="core-002-create-core-organization-member" author="myapp">
+        <createTable tableName="core_organization_member">
+            <column name="id" type="SERIAL"><constraints primaryKey="true"/></column>
+            <column name="organization_id" type="INT"><constraints nullable="false"/></column>
+            <column name="email" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="role" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="ts_created" type="TIMESTAMP"/>
+        </createTable>
+        <addUniqueConstraint tableName="core_organization_member"
+                              columnNames="organization_id, email"
+                              constraintName="uk_org_member_org_email"/>
+    </changeSet>
+</databaseChangeLog>

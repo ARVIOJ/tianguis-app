@@ -1,0 +1,176 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Clóset</p>
+      <h1 class="display">Mi clóset</h1>
+      <p class="lede">
+        Cada prenda recortada de su fondo, como una hoja arrancada de una revista. De aquí salen
+        los looks.
+      </p>
+    </div>
+
+    <div class="head-actions">
+      <p class="count">
+        <span>{{ items().length }}</span>
+        {{ items().length === 1 ? 'pieza' : 'piezas' }}
+      </p>
+      <button (click)="panelOpen.set(!panelOpen())">
+        {{ panelOpen() ? 'Cerrar' : 'Agregar pieza' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- ---------------- alta de pieza ---------------- -->
+
+  @if (panelOpen()) {
+    <section class="panel adder">
+      <div class="adder-photo">
+        <div class="adder-stage">
+          @if (preview()) {
+            <app-paper-cutout [src]="preview()" [alt]="newName || 'Pieza nueva'" [tape]="true" />
+          } @else {
+            <label class="dropzone" for="photo">
+              <span class="dropzone-icon">＋</span>
+              <span class="dropzone-text">Elige una foto</span>
+              <span class="dropzone-hint">JPG o PNG · se recorta aquí mismo</span>
+            </label>
+          }
+        </div>
+
+        <input
+          id="photo"
+          class="sr-only"
+          type="file"
+          accept="image/*"
+          (change)="onFileSelected($event)"
+        />
+
+        <div class="adder-photo-tools">
+          <label class="switch">
+            <input
+              type="checkbox"
+              [checked]="removeBackground()"
+              (change)="toggleRemoveBackground()"
+            />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+            <span class="switch-label">Quitar el fondo</span>
+          </label>
+
+          @if (preview()) {
+            <label class="link-btn" for="photo">Cambiar foto</label>
+          }
+        </div>
+
+        @if (cutStatus()) {
+          <p class="cut-status">
+            <span class="spinner" aria-hidden="true"></span>{{ cutStatus() }}
+          </p>
+        } @else if (cutError()) {
+          <p class="cut-status cut-status--error">
+            {{ cutError() }}
+            <button class="chip" type="button" (click)="retryRemoval()">Reintentar</button>
+          </p>
+        } @else if (hasCutout()) {
+          <p class="cut-status cut-status--ok">Fondo fuera. Así se va a ver en tus looks.</p>
+        }
+      </div>
+
+      <div class="adder-form">
+        <h2 class="panel-title">Nueva pieza</h2>
+        <p class="panel-sub">
+          Lo mínimo es el nombre. El precio sirve después para el costo por uso.
+        </p>
+
+        <div class="stack">
+          <div class="field">
+            <input id="name" type="text" placeholder=" " [(ngModel)]="newName" />
+            <label for="name">Nombre</label>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <input id="brand" type="text" placeholder=" " [(ngModel)]="newBrand" />
+              <label for="brand">Marca</label>
+            </div>
+            <div class="field">
+              <input id="price" type="number" min="0" placeholder=" " [(ngModel)]="newPrice" />
+              <label for="price">Precio</label>
+            </div>
+          </div>
+
+          <div class="filters">
+            @for (cat of categories; track cat.value) {
+              <button
+                type="button"
+                class="chip"
+                [class.on]="newCategory === cat.value"
+                (click)="newCategory = cat.value"
+              >
+                {{ cat.label }}
+              </button>
+            }
+          </div>
+
+          <div class="adder-actions">
+            <button type="button" class="ghost" (click)="panelOpen.set(false)">Cancelar</button>
+            <button type="button" [disabled]="!canSave" (click)="create()">
+              {{ saving() ? 'Guardando…' : 'Guardar en el clóset' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- ---------------- filtros ---------------- -->
+
+  <div class="filters closet-filters">
+    <button class="chip" [class.on]="filterCategory() === ''" (click)="setFilter('')">Todo</button>
+    @for (cat of categories; track cat.value) {
+      <button
+        class="chip"
+        [class.on]="filterCategory() === cat.value"
+        (click)="setFilter(cat.value)"
+      >
+        {{ cat.label }}
+      </button>
+    }
+  </div>
+
+  <!-- ---------------- rejilla ---------------- -->
+
+  <ul class="closet-grid">
+    @for (item of items(); track item.id) {
+      <li class="piece">
+        <div class="piece-photo">
+          <app-paper-cutout [src]="item.photoKey" [alt]="item.name" [seed]="item.id" />
+        </div>
+
+        <div class="piece-caption">
+          <p class="piece-name">{{ item.name }}</p>
+          <p class="piece-meta">
+            @if (item.brand) {
+              <span>{{ item.brand }}</span>
+              <span class="dot">·</span>
+            }
+            <span>{{ categoryLabel(item.category) }}</span>
+            @if (item.price) {
+              <span class="dot">·</span>
+              <span class="piece-price">${{ item.price }}</span>
+            }
+          </p>
+        </div>
+
+        <div class="piece-actions">
+          <button class="chip danger" (click)="remove(item)">Quitar</button>
+        </div>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="empty-note">
+          Tu clóset está en blanco. Agrega la primera pieza y empieza a recortar.
+        </li>
+      }
+    }
+  </ul>
+</div>

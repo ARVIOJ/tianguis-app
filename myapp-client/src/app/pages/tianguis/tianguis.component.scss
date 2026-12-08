@@ -1,0 +1,584 @@
+/* ============================================================
+   EL TIANGUIS
+   Mismo papel y misma tinta que el resto de la app, pero aquí el
+   color sube: lonas de rayas, papel picado y letreros de cartón.
+   El clóset es un cuarto en penumbra; el tianguis es la calle.
+   ============================================================ */
+
+:host {
+  --lona-rosa: #e4007c;
+  --lona-azul: #1b6ca8;
+  --lona-verde: #2f9e5f;
+  --lona-amarillo: #f0b429;
+  --carton: #c9a06a;
+  --carton-ink: #4a3316;
+}
+
+.tianguis { padding-top: 26px; }
+
+/* ---------- papel picado ---------- */
+
+.papel-picado {
+  display: block;
+  margin: 0 0 34px;
+}
+
+/* ---------- pestañas ---------- */
+
+.tianguis-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 30px;
+}
+
+.mercado-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--hairline-2);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.mercado-tab:hover { background: rgba(244, 239, 228, 0.06); color: var(--ink); box-shadow: none; transform: none; }
+.mercado-tab.on { background: var(--lona-rosa); border-color: var(--lona-rosa); color: #fff; }
+.mercado-tab.on:hover { background: var(--lona-rosa); color: #fff; }
+
+.tab-count {
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(244, 239, 228, 0.12);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.mercado-tab.on .tab-count { background: rgba(0, 0, 0, 0.24); }
+.tab-count--hot { background: var(--lona-amarillo); color: var(--ink-black); }
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(240, 180, 41, 0.1);
+  border: 1px solid rgba(240, 180, 41, 0.32);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  margin: 0 0 22px;
+}
+
+/* ---------- letrero de cartón ---------- */
+
+.carton {
+  display: inline-block;
+  background: var(--carton);
+  color: var(--carton-ink);
+  font-family: var(--font-poster);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px 4px;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--lift-1);
+  /* orillas irregulares: cartón cortado con las manos */
+  clip-path: polygon(1% 6%, 99% 0%, 100% 92%, 96% 100%, 3% 97%, 0% 12%);
+}
+
+.carton--ok { background: var(--lona-verde); color: #06210f; }
+
+/* ============================================================
+   EL PASILLO
+   ============================================================ */
+
+.pasillo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 26px;
+}
+
+.puesto {
+  background: linear-gradient(180deg, var(--surface), var(--noir-2));
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* La lona del puesto. Una sola foto para las cuatro variantes: el granate
+   se recorre de tono con hue-rotate y las rayas blancas no se mueven,
+   porque el blanco no tiene tono que rotar. */
+.toldo {
+  height: 118px;
+  flex: none;
+  position: relative;
+  z-index: 2;
+  background: url('/img/tianguis/toldo.webp') center bottom / cover no-repeat;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+}
+
+.toldo[data-lona='azul'] { filter: hue-rotate(225deg) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); }
+.toldo[data-lona='verde'] { filter: hue-rotate(155deg) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); }
+.toldo[data-lona='amarillo'] {
+  filter: hue-rotate(62deg) saturate(1.35) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+}
+
+/* El letrero cuelga del toldo: el margen negativo mete las cuerdas detrás
+   de la lona, que va con z-index mayor. */
+.letrero {
+  position: relative;
+  z-index: 1;
+  width: min(250px, 68%);
+  margin: -72px auto 0;
+  aspect-ratio: 640 / 455;
+  background: url('/img/tianguis/letrero.webp') center / contain no-repeat;
+  display: grid;
+  align-items: center;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+}
+
+/* El nombre va pintado sobre la tabla, no sobre las cuerdas: de ahí el
+   desplazamiento hacia abajo. */
+.letrero-texto {
+  margin: 34% 12% 0;
+  text-align: center;
+  font-family: var(--font-poster);
+  font-size: 0.92rem;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2c1a0c;
+  text-shadow: 0 1px 0 rgba(255, 226, 180, 0.35);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.puesto-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 20px 12px;
+}
+
+.puesto-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.puesto-zone {
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+  margin: 0;
+}
+
+/* El mantel donde el puesto extiende la ropa */
+.mantel {
+  list-style: none;
+  margin: 0;
+  padding: 6px 16px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 22px 12px;
+}
+
+.prenda { text-align: center; }
+
+.prenda-foto {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+}
+
+.prenda-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  margin: 4px 0 0;
+  line-height: 1.2;
+}
+
+.prenda-meta {
+  color: var(--ink-faint);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 2px 0 0;
+}
+
+.prenda-note {
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.76rem;
+  margin: 5px 0 0;
+}
+
+.me-late {
+  margin-top: 8px;
+  background: transparent;
+  border: 1px solid var(--hairline-2);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+.me-late:hover { background: rgba(228, 0, 124, 0.14); border-color: var(--lona-rosa); color: var(--ink); box-shadow: none; }
+.me-late.on { background: var(--lona-rosa); border-color: var(--lona-rosa); color: #fff; }
+.me-late.on:hover { background: var(--lona-rosa); color: #fff; }
+
+/* ============================================================
+   MI PUESTO
+   ============================================================ */
+
+.puesto-config { margin: 0 0 40px; }
+
+.config-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.config-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+.config-block {
+  border-top: 1px solid var(--hairline);
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+.block-title {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 8px;
+}
+
+.block-text {
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  max-width: 62ch;
+  margin: 0 0 14px;
+}
+
+.days {
+  width: 74px;
+  padding: 7px 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 44px 0 6px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  margin: 34px 0 12px;
+}
+
+.section-head .section-title { margin: 0; }
+
+.section-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.piece.traded { opacity: 0.42; }
+
+/* ---------- sugerencias ---------- */
+
+.sugerencias {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--hairline);
+  border-top: 1px solid var(--hairline-2);
+}
+
+.sugerencia {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--noir);
+  padding: 12px 14px;
+}
+
+.sugerencia:hover { background: var(--noir-2); }
+
+.sugerencia-foto {
+  flex: none;
+  width: 46px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+}
+
+.sugerencia-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sugerencia-name { font-family: var(--font-display); font-size: 1rem; }
+.sugerencia-meta { color: var(--ink-faint); font-size: 0.76rem; }
+
+.sugerencias .empty-note { background: var(--noir); }
+
+/* ============================================================
+   TRUEQUES
+   ============================================================ */
+
+.matches { display: grid; gap: 24px; }
+
+.match {
+  background: linear-gradient(180deg, var(--surface), var(--noir-2));
+  border: 1px solid rgba(228, 0, 124, 0.28);
+  border-radius: var(--r-lg);
+  padding: 22px 24px 24px;
+}
+
+.match-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.match-kicker {
+  font-family: var(--font-poster);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lona-rosa);
+  margin: 0 0 2px;
+}
+
+.match-sides {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.swap {
+  align-self: center;
+  font-size: 1.6rem;
+  color: var(--ink-faint);
+}
+
+.side-title {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 10px;
+}
+
+.side-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 7px 12px 7px 7px;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 0.86rem;
+}
+
+.pick:hover { background: rgba(244, 239, 228, 0.06); box-shadow: none; transform: none; }
+.pick.on { border-color: var(--lona-rosa); background: rgba(228, 0, 124, 0.12); }
+
+.pick-foto { flex: none; width: 38px; height: 46px; display: grid; place-items: center; }
+.pick-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.match-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+/* ---------- trueques propuestos ---------- */
+
+.trades {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  gap: 10px;
+}
+
+.trade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.trade strong { color: var(--ink); font-family: var(--font-display); font-weight: 500; }
+.trade-line { flex: 1; min-width: 220px; }
+.trade-state { color: var(--ink-faint); font-size: 0.78rem; }
+.trade.done .trade-line { opacity: 0.7; }
+
+.chip.on { background: var(--lona-verde); border-color: var(--lona-verde); color: #06210f; }
+.chip.on:hover { background: var(--lona-verde); border-color: var(--lona-verde); color: #06210f; }
+
+/* ---------- la cita ---------- */
+
+.cita {
+  flex-basis: 100%;
+  margin-top: 4px;
+  padding-left: 14px;
+  border-left: 2px dashed var(--hairline-2);
+}
+
+.cita-acuerdo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cita-cuando {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.cita-donde { font-family: var(--font-display); font-size: 1rem; }
+.cita-sep { color: var(--ink-faint); margin: 0 4px; }
+
+.cita-nota {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.cita-estado { margin: 0; font-size: 0.78rem; color: var(--ink-faint); }
+.cita-estado--ok { color: var(--lona-verde); }
+.cita-estado strong { color: var(--ink); font-family: var(--font-ui); }
+
+/* Cuando ya está firme, la cita deja de ser un trámite y pasa a ser un dato */
+.cita-acuerdo.firme {
+  background: rgba(47, 158, 95, 0.09);
+  border: 1px solid rgba(47, 158, 95, 0.3);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+}
+
+.cita-form {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: rgba(0, 0, 0, 0.22);
+  max-width: 560px;
+}
+
+.cita-titulo {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+
+.cita-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cita-form .field + .field { margin-top: 0; }
+
+.cita-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* El selector de fecha nativo se pinta claro por omisión sobre fondo oscuro */
+input[type='datetime-local'] { color-scheme: dark; }
+
+@media (max-width: 560px) {
+  .cita-campos { grid-template-columns: 1fr; }
+}
+
+/* ---------- responsivo ---------- */
+
+@media (max-width: 720px) {
+  .match-sides { grid-template-columns: 1fr; }
+  .swap { justify-self: center; transform: rotate(90deg); }
+  .mantel { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+}
+
+/* ---------- crédito de los assets ---------- */
+
+.credito {
+  margin: 56px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+}
+
+.credito a { color: var(--ink-soft); border-bottom: 1px solid var(--hairline-2); }
+.credito a:hover { color: var(--ink); border-color: var(--ink); }

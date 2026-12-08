@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="tianguis-002-create-tianguis-listing" author="myapp">
+        <createTable tableName="tianguis_listing">
+            <column name="id" type="SERIAL"><constraints primaryKey="true"/></column>
+            <column name="stall_id" type="INT"><constraints nullable="false"/></column>
+            <column name="item_id" type="INT"><constraints nullable="false"/></column>
+            <column name="note" type="VARCHAR(280)"/>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true"><constraints nullable="false"/></column>
+            <column name="traded" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="us_created" type="INT"/>
+            <column name="ts_created" type="TIMESTAMP"/>
+            <column name="us_updated" type="INT"/>
+            <column name="ts_updated" type="TIMESTAMP"/>
+            <column name="us_deleted" type="INT"/>
+            <column name="ts_deleted" type="TIMESTAMP"/>
+        </createTable>
+        <addUniqueConstraint tableName="tianguis_listing"
+                             columnNames="stall_id, item_id"
+                             constraintName="uq_tianguis_listing_stall_item"/>
+        <createIndex tableName="tianguis_listing" indexName="idx_tianguis_listing_stall">
+            <column name="stall_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

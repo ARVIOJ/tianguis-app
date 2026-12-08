@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        Cerrar el trueque no era el final: faltaba como quedan de verse.
+        La cita vive en el trueque y no en una tabla aparte porque no tiene
+        vida propia: sin trueque cerrado no hay nada que acordar.
+    -->
+    <changeSet id="tianguis-005-add-meetup-to-trade" author="myapp">
+        <addColumn tableName="tianguis_trade">
+            <column name="meet_place" type="VARCHAR(255)"/>
+            <column name="meet_at" type="TIMESTAMP"/>
+            <column name="meet_note" type="VARCHAR(280)"/>
+            <!-- Quien propuso: el otro es quien tiene que confirmar. -->
+            <column name="meet_by_stall_id" type="INT"/>
+            <column name="meet_confirmed" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        El contacto es del puesto, no del trueque. Se escribe una vez y solo
+        se le revela a quien ya cerro un cambio contigo. En el pasillo nunca
+        se manda.
+    -->
+    <changeSet id="tianguis-005-add-contact-to-stall" author="myapp">
+        <addColumn tableName="tianguis_stall">
+            <column name="contact" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

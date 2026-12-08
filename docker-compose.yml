@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: myapp
+      POSTGRES_USER: myapp
+      POSTGRES_PASSWORD: myapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Emulador local de AWS: SES para el correo del OTP, S3 para las fotos
+  # de los items. Mismo puerto (4566) para todos los servicios de AWS.
+  floci:
+    image: floci/floci:latest
+    ports:
+      - "4566:4566"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci_data:/app/data
+    environment:
+      FLOCI_STORAGE_MODE: hybrid
+
+  api:
+    build:
+      context: .
+      dockerfile: myapp-api/Dockerfile
+    depends_on:
+      - postgres
+      - floci
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: myapp
+      DB_USER: myapp
+      DB_PASSWORD: myapp
+      JWT_SECRET: local-dev-secret-change-this-32bytes
+      AWS_ENDPOINT: http://floci:4566
+      # El host que ve el NAVEGADOR en las URLs firmadas de S3. Con
+      # localhost solo sirve desde la laptop; para abrir la app en el
+      # celular hay que poner la IP de red en .env (PUBLIC_HOST).
+      AWS_PUBLIC_ENDPOINT: http://${PUBLIC_HOST:-localhost}:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      S3_BUCKET: myapp-photos
+    ports:
+      - "8080:8080"
+
+  client:
+    build:
+      context: ./myapp-client
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
+volumes:
+  postgres_data:
+  floci_data:

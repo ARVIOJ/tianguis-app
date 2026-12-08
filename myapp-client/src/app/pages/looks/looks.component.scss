@@ -1,0 +1,487 @@
+/* ============================================================
+   MESA DE TRABAJO — el cajón a la izquierda, el tapete a la derecha
+   ============================================================ */
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ---------- estrellas ---------- */
+
+.stars { display: flex; gap: 2px; }
+
+.star {
+  background: none;
+  border: none;
+  padding: 2px 1px;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: color 0.14s ease, transform 0.14s ease;
+}
+
+.star:hover { color: var(--brass); transform: translateY(-2px); background: none; box-shadow: none; }
+.star.on { color: var(--brass); }
+
+/* ---------- pestañas de looks ---------- */
+
+.look-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+
+.look-tab {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  overflow: hidden;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.look-tab.on { background: var(--paper); border-color: var(--paper); }
+
+.look-tab-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  border: none;
+  border-radius: 0;
+  padding: 7px 6px 7px 15px;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.look-tab-open:hover { background: transparent; color: var(--ink); transform: none; box-shadow: none; }
+.look-tab.on .look-tab-open { color: var(--ink-black); }
+.look-tab.on .look-tab-open:hover { color: var(--ink-black); }
+
+.look-tab-name { font-family: var(--font-display); font-size: 0.95rem; }
+
+.look-tab-count {
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+.look-tab.on .look-tab-count { color: #8a8172; }
+
+.look-tab-x,
+.look-tab-confirm {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--ink-faint);
+  padding: 0 13px 0 8px;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.look-tab-x:hover,
+.look-tab-confirm:hover {
+  background: var(--danger);
+  color: var(--noir);
+  transform: none;
+  box-shadow: none;
+}
+
+.look-tab-confirm {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--danger);
+  padding: 0 12px;
+}
+
+.look-new { display: inline-flex; gap: 6px; align-items: center; }
+.look-new input { width: 180px; padding: 7px 12px; }
+.look-new button { padding: 8px 16px; font-size: 0.82rem; }
+
+/* ============================================================
+   ESTUDIO
+   ============================================================ */
+
+.studio {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 26px;
+  align-items: start;
+}
+
+/* ---------- el cajón ---------- */
+
+.tray {
+  position: sticky;
+  top: 84px;
+  background: linear-gradient(180deg, var(--surface), var(--noir-2));
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 16px 18px 20px;
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  margin: 0 0 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--hairline);
+}
+
+.drawer-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 7px 8px;
+}
+
+.drawer-tab:hover { background: rgba(244, 239, 228, 0.06); color: var(--ink); transform: none; box-shadow: none; }
+.drawer-tab.on { background: var(--paper); color: var(--ink-black); }
+.drawer-tab.on:hover { background: var(--paper); color: var(--ink-black); }
+
+.tray-hint { color: var(--ink-faint); font-size: 0.74rem; margin: 0 0 14px; line-height: 1.45; }
+
+.tray-filters { margin-bottom: 14px; gap: 6px; }
+.tray-filters .chip { padding: 4px 10px; font-size: 0.66rem; }
+
+.tray-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 4px 0;
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.tray-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  padding: 7px 9px 7px 7px;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.tray-item:hover:not(:disabled) {
+  background: rgba(244, 239, 228, 0.06);
+  border-color: var(--hairline);
+  transform: none;
+  box-shadow: none;
+}
+
+.tray-item:disabled { opacity: 1; cursor: default; }
+.tray-item.used .tray-name { color: var(--ink-faint); }
+
+.tray-thumb {
+  flex: none;
+  width: 44px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.tray-item.used .tray-thumb { opacity: 0.32; }
+
+.tray-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tray-badge {
+  flex: none;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.tray-empty { color: var(--ink-faint); font-size: 0.8rem; padding: 12px 4px; }
+
+/* ---------- el cajón de adornos ---------- */
+
+.sticker-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 4px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.sticker-slot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 8px;
+  background: rgba(244, 239, 228, 0.04);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), background 0.16s ease;
+}
+
+.sticker-slot:hover {
+  background: rgba(244, 239, 228, 0.1);
+  border-color: var(--hairline-2);
+  transform: translateY(-2px) rotate(-3deg);
+  box-shadow: none;
+}
+
+/* ============================================================
+   EL TAPETE DE CORTE
+   Verde oscuro, cuadrícula de 1 cm con línea marcada cada 5, y las
+   reglas grabadas en los bordes. Es la mesa de un taller, no un lienzo
+   digital: por eso el look pegado encima se lee como collage.
+   ============================================================ */
+
+.mat-wrap { position: relative; }
+
+.mat {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  cursor: default;
+  touch-action: none;
+  outline: none;
+  background-color: var(--mat);
+  background-image:
+    /* regla superior e izquierda */
+    repeating-linear-gradient(
+      to right,
+      var(--mat-grid-5) 0 1px,
+      transparent 1px 5%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--mat-grid-5) 0 1px,
+      transparent 1px 5%
+    ),
+    /* cuadrícula fina */
+    repeating-linear-gradient(to right, var(--mat-grid) 0 1px, transparent 1px 2.5%),
+    repeating-linear-gradient(to bottom, var(--mat-grid) 0 1px, transparent 1px 2.5%),
+    /* luz de la lámpara del taller */
+    radial-gradient(120% 100% at 50% 0%, rgba(180, 230, 200, 0.09), transparent 62%);
+  box-shadow:
+    inset 0 0 0 1px rgba(196, 226, 208, 0.14),
+    inset 0 30px 70px rgba(0, 0, 0, 0.42),
+    var(--lift-2);
+}
+
+.mat:focus-visible { box-shadow: inset 0 0 0 2px var(--brass), var(--lift-2); }
+
+.mat-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.4rem, 3.4vw, 2.4rem);
+  color: rgba(196, 226, 208, 0.16);
+  pointer-events: none;
+}
+
+/* ---------- una pieza pegada ---------- */
+
+.chip-piece {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+}
+
+.chip-piece:active { cursor: grabbing; }
+
+/* Al pegarse, la pieza cae sobre el tapete. La animación va en el hijo
+   porque el transform del contenedor lo ocupan la posición y el ángulo. */
+.chip-piece > app-paper-cutout,
+.chip-piece > app-sticker {
+  animation: stick-in 0.34s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+@keyframes stick-in {
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: none; }
+}
+
+.chip-piece.selected > app-paper-cutout,
+.chip-piece.selected > app-sticker {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+
+/* ---------- marco de selección: hormigas marchando ---------- */
+
+.marquee {
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  /* Cuatro bordes punteados hechos con degradados: `border: dashed` no
+     puede animar el desfase, y sin ese desfase no hay hormigas. */
+  background-image:
+    repeating-linear-gradient(90deg, #f6f2e9 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(90deg, #f6f2e9 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(0deg, #f6f2e9 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(0deg, #f6f2e9 0 6px, transparent 6px 12px);
+  background-size: 100% 1.5px, 100% 1.5px, 1.5px 100%, 1.5px 100%;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-repeat: no-repeat;
+  animation: ants 0.7s linear infinite;
+}
+
+@keyframes ants {
+  to { background-position: 12px 0, -12px 100%, 0 -12px, 100% 12px; }
+}
+
+.handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #f6f2e9;
+  border: 1px solid rgba(20, 17, 13, 0.45);
+}
+
+.handle--tl { top: -4px; left: -4px; }
+.handle--tr { top: -4px; right: -4px; }
+.handle--bl { bottom: -4px; left: -4px; }
+.handle--br { bottom: -4px; right: -4px; }
+
+/* La etiqueta bajo la selección, como el pie de una pieza en un tablero */
+.marquee-label {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  background: rgba(14, 13, 12, 0.82);
+  color: var(--ink);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  animation: label-in 0.2s ease both;
+}
+
+@keyframes label-in {
+  from { opacity: 0; transform: translate(-50%, -4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ---------- barra flotante ---------- */
+
+.toolbar {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: rgba(14, 13, 12, 0.74);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: var(--lift-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
+  z-index: 500;
+}
+
+.toolbar.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+
+.toolbar-name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.toolbar .icon { width: 30px; height: 30px; font-size: 0.85rem; background: transparent; border-color: transparent; }
+.toolbar .icon:hover { background: var(--paper); color: var(--ink-black); }
+.toolbar .icon.danger:hover { background: var(--danger); color: var(--noir); }
+
+.toolbar-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.14); margin: 0 2px; }
+
+.mat-hint {
+  color: var(--ink-faint);
+  font-size: 0.74rem;
+  margin: 12px 2px 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+kbd {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  border: 1px solid var(--hairline-2);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--ink-soft);
+}
+
+/* ---------- responsivo ---------- */
+
+@media (max-width: 980px) {
+  .studio { grid-template-columns: 1fr; }
+  .tray { position: static; max-height: none; }
+  /* En columnas angostas la miniatura + nombre + insignia no caben en una
+     fila: la insignia se va y el nombre se queda con el ancho completo. */
+  .tray-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); max-height: 280px; }
+  .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); max-height: 260px; }
+  .tray-badge { display: none; }
+  .tray-item.used { opacity: 0.45; }
+  .mat { aspect-ratio: 3 / 4; }
+}

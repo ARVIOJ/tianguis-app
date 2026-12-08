@@ -1,0 +1,115 @@
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_API: ${{ github.repository }}/myapp-api
+  IMAGE_CLIENT: ${{ github.repository }}/myapp-client
+
+jobs:
+  # ------------------------------------------------------------------ #
+  # 1) Compila el backend (myapp-domain se instala como dependencia de #
+  #    myapp-api dentro del mismo build)                               #
+  # ------------------------------------------------------------------ #
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build myapp-domain + myapp-api
+        run: mvn -B clean install -DskipTests
+
+      - name: Run tests
+        run: mvn -B test
+
+      - name: Upload jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: myapp-api-jar
+          path: myapp-api/target/*.jar
+
+  # ------------------------------------------------------------------ #
+  # 2) Compila y prueba el frontend                                    #
+  # ------------------------------------------------------------------ #
+  build-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: myapp-client
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: myapp-client/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build
+        run: npm run build -- --configuration production
+
+  # ------------------------------------------------------------------ #
+  # 3) Solo en main: construye y publica las imagenes Docker           #
+  # ------------------------------------------------------------------ #
+  docker-build-push:
+    needs: [build-backend, build-frontend]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push api image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./myapp-api
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_API }}:${{ github.sha }},${{ env.REGISTRY }}/${{ env.IMAGE_API }}:latest
+
+      - name: Build & push client image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./myapp-client
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_CLIENT }}:${{ github.sha }},${{ env.REGISTRY }}/${{ env.IMAGE_CLIENT }}:latest
+
+  # ------------------------------------------------------------------ #
+  # 4) Deploy -- placeholder. Aqui va tu paso real: ssh a un VPS y     #
+  #    `docker compose pull && docker compose up -d`, o un webhook a  #
+  #    Railway/Render/Fly.io. Se deja comentado porque depende de     #
+  #    donde termines hospedando el proyecto.                         #
+  # ------------------------------------------------------------------ #
+  deploy:
+    needs: docker-build-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy (placeholder)
+        run: |
+          echo "Aqui iria el deploy real, por ejemplo:"
+          echo "ssh usuario@tu-servidor 'cd /opt/myapp && docker compose pull && docker compose up -d'"

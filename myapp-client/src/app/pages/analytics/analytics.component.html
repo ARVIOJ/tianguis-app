@@ -1,0 +1,79 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Analítica</p>
+      <h1 class="display">Lo que <em>de verdad</em> usas</h1>
+      <p class="lede">
+        Dos números bastan: cuánto te ha costado cada uso y qué lleva meses colgado sin salir.
+      </p>
+    </div>
+  </header>
+
+  <section class="report">
+    <div class="report-head">
+      <h2 class="report-title">Costo por uso</h2>
+      <p class="report-sub">De lo que menos te ha salido a cuenta, hacia abajo.</p>
+    </div>
+
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Pieza</th>
+          <th class="num">Precio</th>
+          <th class="num">Usos</th>
+          <th class="num">Costo por uso</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of costPerWear(); track row.itemId) {
+          <tr>
+            <td class="name">{{ row.name }}</td>
+            <td class="num">${{ row.price }}</td>
+            <td class="num">{{ row.wears }}</td>
+            <td class="num strong">${{ row.costPerWear }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="empty-note">
+              Agrega precio a tus piezas y registra un look como usado para ver esto.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report">
+    <div class="report-head">
+      <h2 class="report-title">Sin salir del clóset</h2>
+      <p class="report-sub">
+        <span>Piezas sin uso en los últimos</span>
+        <input
+          class="days"
+          type="number"
+          min="1"
+          [(ngModel)]="unusedDays"
+          (ngModelChange)="loadUnusedItems()"
+        />
+        <span>días.</span>
+      </p>
+    </div>
+
+    <ul class="dust-list">
+      @for (item of unusedItems(); track item.itemId) {
+        <li class="dust-item">
+          <span class="dust-name">{{ item.name }}</span>
+          <span class="dust-meta">
+            @if (item.lastWorn) {
+              Última vez el {{ item.lastWorn }}
+            } @else {
+              Nunca la has registrado
+            }
+          </span>
+        </li>
+      } @empty {
+        <li class="empty-note">Todo tu clóset está en rotación reciente.</li>
+      }
+    </ul>
+  </section>
+</div>

@@ -1,0 +1,499 @@
+<div class="page tianguis">
+  <!-- Papel picado: la seña de que aquí se cambia de registro -->
+  <app-papel-picado class="papel-picado" />
+
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Trueque</p>
+      <h1 class="display">El tianguis</h1>
+      <p class="lede">
+        Lo que ya no te pones, a alguien le hace falta. Saca la ropa dormida al mantel, date una
+        vuelta por los puestos de junto y cambia con quien también quiera algo tuyo.
+      </p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-text" role="alert">{{ error() }}</p>
+  }
+
+  <div class="tianguis-tabs" role="tablist">
+    <button
+      role="tab"
+      class="mercado-tab"
+      [class.on]="tab() === 'pasillo'"
+      [attr.aria-selected]="tab() === 'pasillo'"
+      (click)="go('pasillo')"
+    >
+      El pasillo
+    </button>
+    <button
+      role="tab"
+      class="mercado-tab"
+      [class.on]="tab() === 'puesto'"
+      [attr.aria-selected]="tab() === 'puesto'"
+      (click)="go('puesto')"
+    >
+      Mi puesto
+      @if (stall(); as s) {
+        <span class="tab-count">{{ s.publishedCount }}</span>
+      }
+    </button>
+    <button
+      role="tab"
+      class="mercado-tab"
+      [class.on]="tab() === 'trueques'"
+      [attr.aria-selected]="tab() === 'trueques'"
+      (click)="go('trueques')"
+    >
+      Trueques
+      @if (matchCount() > 0) {
+        <span class="tab-count tab-count--hot">{{ matchCount() }}</span>
+      }
+    </button>
+  </div>
+
+  <!-- ============================================================
+       EL PASILLO
+       ============================================================ -->
+
+  @if (tab() === 'pasillo') {
+    @if (stall(); as s) {
+      @if (!s.open) {
+        <p class="aviso">
+          Tu puesto está cerrado, así que nadie puede verte a ti tampoco.
+          <button class="chip" (click)="go('puesto')">Abrir mi puesto</button>
+        </p>
+      }
+    }
+
+    <div class="pasillo">
+      @for (puesto of market(); track puesto.id; let i = $index) {
+        <article class="puesto">
+          <!-- El toldo y el letrero colgando de él: la lona va encima para
+               que las cuerdas del letrero se pierdan detrás. -->
+          <div class="toldo" [attr.data-lona]="awning(i)" aria-hidden="true"></div>
+          <div class="letrero">
+            <h2 class="letrero-texto">{{ puesto.name }}</h2>
+          </div>
+
+          <div class="puesto-head">
+            @if (puesto.zone) {
+              <p class="puesto-zone">{{ puesto.zone }}</p>
+            } @else {
+              <span></span>
+            }
+            <span class="carton">{{ distanceLabel(puesto.distanceKm) }}</span>
+          </div>
+
+          <ul class="mantel">
+            @for (listing of puesto.listings; track listing.id) {
+              <li class="prenda">
+                <div class="prenda-foto">
+                  <app-paper-cutout
+                    [src]="listing.photoUrl"
+                    [alt]="listing.name"
+                    [seed]="listing.itemId"
+                  />
+                </div>
+                <p class="prenda-name">{{ listing.name }}</p>
+                <p class="prenda-meta">
+                  @if (listing.brand) {
+                    {{ listing.brand }}
+                  } @else {
+                    {{ listing.category }}
+                  }
+                </p>
+                @if (listing.note) {
+                  <p class="prenda-note">“{{ listing.note }}”</p>
+                }
+                <button
+                  class="me-late"
+                  [class.on]="listing.likedByMe"
+                  (click)="toggleLike(puesto, listing)"
+                >
+                  {{ listing.likedByMe ? '♥ Me late' : '♡ Me late' }}
+                </button>
+              </li>
+            }
+          </ul>
+        </article>
+      } @empty {
+        <p class="empty-note">
+          Todavía no hay puestos abiertos cerca de ti. Abre el tuyo y sé el primero.
+        </p>
+      }
+    </div>
+  }
+
+  <!-- ============================================================
+       MI PUESTO
+       ============================================================ -->
+
+  @if (tab() === 'puesto') {
+    @if (stall(); as s) {
+      <section class="panel puesto-config">
+        <div class="config-head">
+          <div>
+            <h2 class="panel-title">Mi puesto</h2>
+            <p class="panel-sub">
+              {{ s.open
+                ? 'Está abierto: los demás pueden ver lo que sacaste al mantel.'
+                : 'Está cerrado: nadie lo ve, ni tú ves los de los demás.' }}
+            </p>
+          </div>
+          <button [class.ghost]="s.open" (click)="toggleOpen()">
+            {{ s.open ? 'Cerrar puesto' : 'Abrir puesto' }}
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <input id="stall-name" type="text" placeholder=" " [(ngModel)]="stallName" />
+            <label for="stall-name">Nombre del puesto</label>
+          </div>
+          <div class="field">
+            <input id="stall-zone" type="text" placeholder=" " [(ngModel)]="stallZone" />
+            <label for="stall-zone">Rumbo (Coyoacán, cerca del metro…)</label>
+          </div>
+          <div class="field">
+            <input id="stall-contact" type="text" placeholder=" " [(ngModel)]="stallContact" />
+            <label for="stall-contact">Contacto (WhatsApp, Instagram, correo)</label>
+          </div>
+        </div>
+        <p class="hint">
+          El contacto solo se le muestra a quien ya cerró un trueque contigo. En el pasillo no
+          viaja nunca.
+        </p>
+        <div class="config-actions">
+          <button class="ghost" (click)="saveStall()">Guardar</button>
+        </div>
+
+        <div class="config-block">
+          <h3 class="block-title">Ubicación</h3>
+          <p class="block-text">
+            Solo sirve para ordenar los puestos por cercanía. Se guarda redondeada a un kilómetro
+            y nunca se le muestra a nadie: los demás ven “a 3 km”, jamás un punto en un mapa.
+          </p>
+          <div class="form-row">
+            @if (s.hasLocation) {
+              <span class="carton carton--ok">Ubicación guardada</span>
+              <button class="ghost" (click)="useMyLocation()" [disabled]="locating()">
+                {{ locating() ? 'Ubicando…' : 'Actualizar' }}
+              </button>
+              <button class="chip danger" (click)="forgetLocation()">Olvidarla</button>
+            } @else {
+              <button (click)="useMyLocation()" [disabled]="locating()">
+                {{ locating() ? 'Ubicando…' : 'Usar mi ubicación' }}
+              </button>
+              <span class="hint">Sin esto, tu puesto aparece sin distancia.</span>
+            }
+          </div>
+        </div>
+
+        <div class="config-block">
+          <h3 class="block-title">Publicación automática</h3>
+          <p class="block-text">
+            Apagada, tú eliges qué sacar. Encendida, todo lo que pase de esos días sin usarse se
+            pone en el mantel solo.
+          </p>
+          <div class="form-row">
+            <input
+              type="number"
+              min="1"
+              class="days"
+              [(ngModel)]="autoDays"
+              placeholder="90"
+              aria-label="Días sin usar"
+            />
+            <span class="hint">días sin usarse</span>
+            <button class="ghost" (click)="setAutoPublish()">Encender</button>
+            @if (s.autoPublishDays) {
+              <span class="carton carton--ok">Encendida a {{ s.autoPublishDays }} días</span>
+              <button class="chip danger" (click)="stopAutoPublish()">Apagar</button>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- lo que ya está en el mantel -->
+      <h3 class="section-title">Sobre el mantel</h3>
+      <ul class="closet-grid">
+        @for (listing of listings(); track listing.id) {
+          <li class="piece" [class.traded]="listing.traded">
+            <div class="piece-photo">
+              <app-paper-cutout
+                [src]="listing.photoUrl"
+                [alt]="listing.name"
+                [seed]="listing.itemId"
+              />
+            </div>
+            <div class="piece-caption">
+              <p class="piece-name">{{ listing.name }}</p>
+              <p class="piece-meta">
+                @if (listing.traded) {
+                  <span>Se fue en un trueque</span>
+                } @else if (!listing.active) {
+                  <span>Bajada del mantel</span>
+                } @else if (listing.interestCount > 0) {
+                  <span class="piece-price">
+                    {{ listing.interestCount }}
+                    {{ listing.interestCount === 1 ? 'persona interesada' : 'personas interesadas' }}
+                  </span>
+                } @else {
+                  <span>Nadie la ha pedido todavía</span>
+                }
+              </p>
+            </div>
+            @if (listing.active && !listing.traded) {
+              <div class="piece-actions">
+                <button class="chip danger" (click)="unpublish(listing)">Bajar</button>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="empty-note">Tu mantel está vacío. Saca algo de lo de abajo.</li>
+        }
+      </ul>
+
+      <!-- sugerencias -->
+      <div class="section-head">
+        <h3 class="section-title">Lo que lleva tiempo dormido</h3>
+        <p class="section-sub">
+          Sin usarse en los últimos
+          <input
+            type="number"
+            min="1"
+            class="days"
+            [(ngModel)]="suggestionDays"
+            (ngModelChange)="loadSuggestions()"
+          />
+          días. Nada de esto sale del clóset hasta que tú lo saques.
+        </p>
+      </div>
+
+      <ul class="sugerencias">
+        @for (suggestion of suggestions(); track suggestion.itemId) {
+          <li class="sugerencia">
+            <span class="sugerencia-foto">
+              <app-paper-cutout
+                [src]="suggestion.photoUrl"
+                [alt]="suggestion.name"
+                [seed]="suggestion.itemId"
+              />
+            </span>
+            <span class="sugerencia-body">
+              <span class="sugerencia-name">{{ suggestion.name }}</span>
+              <span class="sugerencia-meta">{{ idleLabel(suggestion) }}</span>
+            </span>
+            <button class="chip" (click)="publish(suggestion)">Sacar al puesto</button>
+          </li>
+        } @empty {
+          <li class="empty-note">Todo tu clóset está en rotación. Nada que rematar.</li>
+        }
+      </ul>
+    }
+  }
+
+  <!-- ============================================================
+       TRUEQUES
+       ============================================================ -->
+
+  @if (tab() === 'trueques') {
+    <div class="matches">
+      @for (match of matches(); track match.stallId) {
+        <article class="match">
+          <div class="match-head">
+            <div>
+              <p class="match-kicker">Hicieron match</p>
+              <h2 class="puesto-name">{{ match.stallName }}</h2>
+            </div>
+            <span class="carton">{{ distanceLabel(match.distanceKm) }}</span>
+          </div>
+
+          <!-- Con el trueque ya cerrado las prendas salieron del mantel y no
+               hay nada que elegir: queda solo la cita. -->
+          @if (match.mine.length || match.theirs.length) {
+          <div class="match-sides">
+            <div class="side">
+              <p class="side-title">Le late de lo tuyo</p>
+              <ul class="side-list">
+                @for (listing of match.mine; track listing.id) {
+                  <li>
+                    <button
+                      class="pick"
+                      [class.on]="pick(match.stallId).mine === listing.id"
+                      (click)="choose(match.stallId, 'mine', listing.id)"
+                    >
+                      <span class="pick-foto">
+                        <app-paper-cutout
+                          [src]="listing.photoUrl"
+                          [alt]="listing.name"
+                          [seed]="listing.itemId"
+                        />
+                      </span>
+                      <span class="pick-name">{{ listing.name }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <div class="swap" aria-hidden="true">⇄</div>
+
+            <div class="side">
+              <p class="side-title">Te late de lo suyo</p>
+              <ul class="side-list">
+                @for (listing of match.theirs; track listing.id) {
+                  <li>
+                    <button
+                      class="pick"
+                      [class.on]="pick(match.stallId).theirs === listing.id"
+                      (click)="choose(match.stallId, 'theirs', listing.id)"
+                    >
+                      <span class="pick-foto">
+                        <app-paper-cutout
+                          [src]="listing.photoUrl"
+                          [alt]="listing.name"
+                          [seed]="listing.itemId"
+                        />
+                      </span>
+                      <span class="pick-name">{{ listing.name }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div class="match-actions">
+            <button [disabled]="!canPropose(match.stallId)" (click)="propose(match.stallId)">
+              Proponer trueque
+            </button>
+            <span class="hint">Elige una prenda de cada lado.</span>
+          </div>
+          }
+
+          @if (match.trades.length) {
+            <ul class="trades">
+              @for (trade of match.trades; track trade.id) {
+                <li class="trade" [class.done]="trade.status === 'HECHO'">
+                  <span class="trade-line">
+                    <strong>{{ trade.myItemName }}</strong> ⇄
+                    <strong>{{ trade.theirItemName }}</strong>
+                  </span>
+                  @if (trade.status === 'HECHO') {
+                    <span class="carton carton--ok">Trato hecho</span>
+                  } @else if (trade.confirmedByMe) {
+                    <span class="trade-state">Tú ya dijiste que sí. Falta su palabra.</span>
+                    <button class="chip danger" (click)="cancelTrade(trade.id)">Cancelar</button>
+                  } @else {
+                    <span class="trade-state">Te lo propusieron.</span>
+                    <button
+                      class="chip on"
+                      (click)="confirmTrade(trade.myListingId, trade.theirListingId)"
+                    >
+                      Confirmar
+                    </button>
+                    <button class="chip danger" (click)="cancelTrade(trade.id)">Cancelar</button>
+                  }
+
+                  <!-- ---------- la cita: solo con el trueque ya cerrado ---------- -->
+                  @if (trade.status === 'HECHO') {
+                    <div class="cita">
+                      @if (trade.meetPlace && trade.meetAt) {
+                        <div class="cita-acuerdo" [class.firme]="trade.meetConfirmed">
+                          <p class="cita-cuando">
+                            <span class="cita-donde">{{ trade.meetPlace }}</span>
+                            <span class="cita-sep">·</span>
+                            {{ meetLabel(trade) }}
+                          </p>
+                          @if (trade.meetNote) {
+                            <p class="cita-nota">“{{ trade.meetNote }}”</p>
+                          }
+
+                          @if (trade.meetConfirmed) {
+                            <p class="cita-estado cita-estado--ok">
+                              Quedaron de acuerdo.
+                              @if (trade.theirContact) {
+                                Su contacto: <strong>{{ trade.theirContact }}</strong>
+                              } @else {
+                                Esa persona no dejó contacto en su puesto.
+                              }
+                            </p>
+                            <button class="chip" (click)="editMeetup(trade)">Cambiar la cita</button>
+                          } @else if (trade.meetProposedByMe) {
+                            <p class="cita-estado">Tú propusiste. Falta que confirmen.</p>
+                            <button class="chip" (click)="editMeetup(trade)">Cambiar</button>
+                          } @else {
+                            <p class="cita-estado">Te proponen verse aquí.</p>
+                            <button class="chip on" (click)="confirmMeetup(trade)">Confirmar cita</button>
+                            <button class="chip" (click)="editMeetup(trade)">Proponer otra</button>
+                          }
+                        </div>
+                      } @else if (editingMeetup() !== trade.id) {
+                        <button class="chip on" (click)="editMeetup(trade)">
+                          Ponerse de acuerdo
+                        </button>
+                      }
+
+                      @if (editingMeetup() === trade.id) {
+                        <div class="cita-form">
+                          <p class="cita-titulo">¿Dónde y cuándo?</p>
+                          <div class="cita-campos">
+                            <div class="field">
+                              <input
+                                id="meet-place-{{ trade.id }}"
+                                type="text"
+                                placeholder=" "
+                                [(ngModel)]="meetPlace"
+                              />
+                              <label for="meet-place-{{ trade.id }}">Lugar</label>
+                            </div>
+                            <div class="field">
+                              <input
+                                id="meet-at-{{ trade.id }}"
+                                type="datetime-local"
+                                placeholder=" "
+                                [(ngModel)]="meetAt"
+                              />
+                              <label for="meet-at-{{ trade.id }}">Día y hora</label>
+                            </div>
+                          </div>
+                          <div class="field">
+                            <input
+                              id="meet-note-{{ trade.id }}"
+                              type="text"
+                              placeholder=" "
+                              [(ngModel)]="meetNote"
+                            />
+                            <label for="meet-note-{{ trade.id }}">Nota (opcional)</label>
+                          </div>
+                          <p class="hint">
+                            Queden en un lugar público y concurrido — una plaza, una cafetería, la
+                            salida del metro.
+                          </p>
+                          <div class="cita-acciones">
+                            <button class="ghost" (click)="closeMeetup()">Cancelar</button>
+                            <button [disabled]="!canProposeMeetup" (click)="proposeMeetup(trade)">
+                              Proponer
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      } @empty {
+        <p class="empty-note">
+          Todavía no hay match. Dale “me late” a algo del pasillo; cuando a esa persona le guste
+          algo tuyo, aparece aquí.
+        </p>
+      }
+    </div>
+  }
+</div>

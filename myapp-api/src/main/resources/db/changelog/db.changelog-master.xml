@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        Un changelog por dominio. El orden importa: iam y core antes que
+        closet, porque closet_item/closet_look referencian organization_id
+        conceptualmente (sin FK real: Hibernate tampoco la genera para
+        columnas Integer sueltas sin @ManyToOne).
+    -->
+    <include file="db/changelog/iam/001-create-iam-user.xml"/>
+    <include file="db/changelog/iam/002-create-iam-user-session.xml"/>
+    <include file="db/changelog/otp/001-create-otp-code.xml"/>
+    <include file="db/changelog/core/001-create-core-organization.xml"/>
+    <include file="db/changelog/core/002-create-core-organization-member.xml"/>
+    <include file="db/changelog/closet/001-create-closet-item.xml"/>
+    <include file="db/changelog/closet/002-create-closet-look.xml"/>
+    <include file="db/changelog/closet/003-create-closet-look-item.xml"/>
+    <include file="db/changelog/closet/004-create-closet-wear-log.xml"/>
+    <!-- El tianguis va al final: sus puestos referencian closets y sus
+         publicaciones referencian prendas, asi que todo lo de arriba tiene
+         que existir antes. -->
+    <include file="db/changelog/tianguis/001-create-tianguis-stall.xml"/>
+    <include file="db/changelog/tianguis/002-create-tianguis-listing.xml"/>
+    <include file="db/changelog/tianguis/003-create-tianguis-interest.xml"/>
+    <include file="db/changelog/tianguis/004-create-tianguis-trade.xml"/>
+    <include file="db/changelog/tianguis/005-add-tianguis-meetup.xml"/>
+</databaseChangeLog>

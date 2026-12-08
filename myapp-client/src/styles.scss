@@ -1,0 +1,627 @@
+/* ============================================================
+   VESTIDOR — sistema de diseño "atelier"
+   ------------------------------------------------------------
+   Tres materiales, nada más:
+     · NOIR   — el fondo, un cuarto oscuro de estudio
+     · PAPEL  — recortes de revista con orilla rasgada
+     · TAPETE — el tapete de corte verde donde se arma el look
+   Tipografía: Fraunces (editorial) · Archivo (UI) · Anton (collage)
+   ============================================================ */
+
+:root {
+  /* --- superficie --- */
+  --noir:        #0e0d0c;
+  --noir-2:      #17150f;
+  --surface:     #1c1913;
+  --surface-2:   #26221a;
+  --hairline:    rgba(240, 233, 220, 0.10);
+  --hairline-2:  rgba(240, 233, 220, 0.18);
+
+  /* --- tinta --- */
+  --ink:         #f4efe4;
+  --ink-soft:    #a89c8a;
+  --ink-faint:   #6d6458;
+  --ink-black:   #14110d;
+
+  /* --- papel de recorte --- */
+  --paper:       #ece5d6;
+  --paper-warm:  #ded4bf;
+  --paper-shade: #b9ac91;
+
+  /* --- tapete de corte --- */
+  --mat:         #16241d;
+  --mat-2:       #1d3129;
+  --mat-grid:    rgba(196, 226, 208, 0.11);
+  --mat-grid-5:  rgba(196, 226, 208, 0.22);
+
+  /* --- acentos --- */
+  --brass:       #c9a96a;
+  --brass-deep:  #a8894e;
+  --editorial:   #d8402f;  /* rojo de titular */
+  --danger:      #d96c5f;
+
+  /* --- forma --- */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-ui: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-poster: "Anton", "Archivo", Impact, sans-serif;
+
+  /* Sombra de recorte: papel levantado del fondo, no una caja flotante */
+  --lift-1: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --lift-2: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --lift-3: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--noir);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grano de película sobre todo el shell: le quita el plano digital al fondo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   TIPOGRAFÍA
+   ============================================================ */
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.display em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 14px;
+}
+
+.lede {
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  max-width: 46ch;
+  margin: 14px 0 0;
+}
+
+a { color: var(--brass); text-decoration: none; }
+a:hover { color: var(--ink); }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 34px;
+}
+
+/* ============================================================
+   NAV — cintillo de revista
+   ============================================================ */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 32px;
+  height: 62px;
+  background: rgba(14, 13, 12, 0.72);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--hairline);
+  /* Con el selector de clóset y el tianguis ya no cabe todo en pantallas
+     chicas: antes se partía en dos renglones y tapaba el contenido. Ahora
+     se desliza de lado, sin barra visible. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar { display: none; }
+
+.nav > * { flex: 0 0 auto; white-space: nowrap; }
+
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-right: 26px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.nav-brand small {
+  font-family: var(--font-ui);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.nav a.nav-link {
+  position: relative;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.nav a.nav-link:hover { color: var(--ink); background: rgba(244, 239, 228, 0.06); }
+
+.nav a.nav-link.active {
+  color: var(--ink-black);
+  background: var(--paper);
+  font-weight: 500;
+}
+
+.nav-spacer { margin-left: auto; }
+
+/* El tianguis es la calle, no el clóset: el rosa lo separa del resto del nav. */
+.nav a.nav-link--tianguis { color: #e77ab4; }
+.nav a.nav-link--tianguis:hover { color: #fff; background: rgba(228, 0, 124, 0.18); }
+.nav a.nav-link--tianguis.active { background: #e4007c; color: #fff; }
+
+.nav-closet-select {
+  background: transparent;
+  border: 1px solid rgba(244, 239, 228, 0.18);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nav-closet-select:hover,
+.nav-closet-select:focus-visible {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
+.nav-logout {
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  padding: 8px 4px;
+}
+.nav-logout:hover { color: var(--danger); }
+
+/* ============================================================
+   CONTROLES
+   ============================================================ */
+
+input, select, textarea, button {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+}
+
+input, select, textarea {
+  background: rgba(244, 239, 228, 0.04);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  border-radius: var(--r-sm);
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+input:hover, select:hover, textarea:hover { border-color: var(--hairline-2); }
+
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  border-color: var(--brass);
+  background: rgba(244, 239, 228, 0.07);
+}
+
+input::placeholder, textarea::placeholder { color: var(--ink-faint); }
+
+select option { background: var(--surface); color: var(--ink); }
+
+/* Campo con etiqueta flotante (login) */
+.field { position: relative; }
+
+.field > input {
+  width: 100%;
+  padding: 22px 14px 9px;
+}
+
+.field > label {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  font-size: 0.86rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+  transition: transform 0.16s ease, font-size 0.16s ease, color 0.16s ease;
+  transform-origin: left top;
+}
+
+.field > input:focus + label,
+.field > input:not(:placeholder-shown) + label {
+  transform: translateY(-9px) scale(0.78);
+  color: var(--ink-soft);
+}
+
+button {
+  background: var(--paper);
+  color: var(--ink-black);
+  border: none;
+  border-radius: 999px;
+  padding: 11px 24px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+button:hover { background: #fff; transform: translateY(-1px); box-shadow: var(--lift-1); }
+button:active { transform: translateY(0); }
+button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+button:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+button.ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--hairline-2);
+  font-weight: 400;
+}
+button.ghost:hover { background: rgba(244, 239, 228, 0.06); color: var(--ink); box-shadow: none; }
+
+button.danger-ghost {
+  background: transparent;
+  color: var(--ink-faint);
+  border: 1px solid var(--hairline);
+  font-weight: 400;
+}
+button.danger-ghost:hover { color: var(--danger); border-color: var(--danger); background: transparent; box-shadow: none; }
+
+button.chip, .chip {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--hairline);
+  padding: 5px 13px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+button.chip:hover { color: var(--ink-black); background: var(--paper); border-color: var(--paper); box-shadow: none; transform: none; }
+button.chip.on { color: var(--ink-black); background: var(--brass); border-color: var(--brass); }
+
+button.chip.danger:hover {
+  color: var(--noir);
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+button.icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(244, 239, 228, 0.08);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  font-size: 0.95rem;
+}
+button.icon:hover { background: var(--paper); color: var(--ink-black); }
+
+/* ============================================================
+   RECORTE DE PAPEL — la pieza central del look
+   El contorno rasgado lo dibujan los filtros SVG de <app-paper-filters>.
+   ============================================================ */
+
+.cutout {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.cutout--torn-1 { filter: url(#vTorn1); }
+.cutout--torn-2 { filter: url(#vTorn2); }
+.cutout--torn-3 { filter: url(#vTorn3); }
+
+/* Cinta adhesiva: tira traslúcida que "pega" el recorte al fondo */
+.tape {
+  position: absolute;
+  width: 62px;
+  height: 20px;
+  background: linear-gradient(
+    170deg,
+    rgba(236, 229, 214, 0.42),
+    rgba(214, 204, 182, 0.3)
+  );
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  pointer-events: none;
+  /* orillas irregulares, como cinta arrancada a mano */
+  clip-path: polygon(3% 8%, 97% 0%, 100% 88%, 96% 100%, 5% 96%, 0% 14%);
+}
+
+.tape--tl { top: -9px; left: 14px; transform: rotate(-24deg); }
+.tape--tr { top: -11px; right: 16px; transform: rotate(18deg); }
+
+/* ============================================================
+   CLÓSET — rejilla de recortes
+   ============================================================ */
+
+.closet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 46px 34px;
+  padding: 14px 0 0;
+  margin: 0;
+  list-style: none;
+}
+
+.piece {
+  position: relative;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* Cada recorte cuelga con un ángulo distinto, como pegado a mano */
+.piece:nth-child(3n + 1) { transform: rotate(-1.4deg); }
+.piece:nth-child(3n + 2) { transform: rotate(0.9deg); }
+.piece:nth-child(3n + 3) { transform: rotate(-0.4deg); }
+
+.piece:hover { transform: rotate(0deg) translateY(-6px) scale(1.02); z-index: 3; }
+
+.piece-photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.piece-photo--empty {
+  background: var(--surface);
+  border: 1px dashed var(--hairline-2);
+  border-radius: var(--r-sm);
+  font-family: var(--font-display);
+  font-size: 3rem;
+  color: var(--ink-faint);
+}
+
+/* Pie de foto: recorte de periódico con corte de tijera abajo */
+.piece-caption {
+  position: relative;
+  margin: -6px 10px 0;
+  background: var(--paper);
+  color: var(--ink-black);
+  padding: 9px 12px 20px;
+  box-shadow: var(--lift-1);
+  transform: rotate(-0.8deg);
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 90%, 92% 100%, 84% 91%, 74% 99%,
+    64% 90%, 54% 100%, 45% 91%, 35% 99%, 25% 90%, 15% 100%, 6% 91%, 0% 98%
+  );
+}
+
+.piece-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.piece-meta {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b6152;
+  margin: 3px 0 0;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.piece-meta .dot { color: var(--paper-shade); }
+.piece-price { color: #8a6d2f; font-weight: 600; }
+
+.piece-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-top: 10px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.piece:hover .piece-actions,
+.piece:focus-within .piece-actions { opacity: 1; }
+
+/* En táctil no hay hover: si se esconde, no hay forma de llegar al botón. */
+@media (hover: none) {
+  .piece-actions { opacity: 1; }
+}
+
+/* ============================================================
+   PANELES
+   ============================================================ */
+
+.panel {
+  background: linear-gradient(180deg, var(--surface), var(--noir-2));
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 26px 28px 28px;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  margin: 0 0 4px;
+}
+
+.panel-sub { color: var(--ink-soft); font-size: 0.86rem; margin: 0 0 20px; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.empty-note {
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+  grid-column: 1 / -1;
+  padding: 44px 0;
+  text-align: center;
+  font-style: italic;
+  font-family: var(--font-display);
+}
+
+/* ============================================================
+   TABLAS (analítica)
+   ============================================================ */
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+table.data th {
+  text-align: left;
+  color: var(--ink-faint);
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0 14px 12px;
+  border-bottom: 1px solid var(--hairline-2);
+}
+
+table.data td {
+  padding: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+table.data tr:hover td { background: rgba(244, 239, 228, 0.03); }
+table.data td.num { color: var(--brass); font-variant-numeric: tabular-nums; text-align: right; }
+table.data th.num { text-align: right; }
+table.data td.name { font-family: var(--font-display); font-size: 1rem; }
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stack { display: grid; gap: 14px; }
+.muted { color: var(--ink-soft); }
+.error-text { color: var(--danger); font-size: 0.85rem; margin: 12px 0 0; }
+.hint { color: var(--ink-faint); font-size: 0.78rem; margin: 8px 0 0; }
+
+@media (max-width: 720px) {
+  .page { padding: 34px 18px 90px; }
+  .nav { padding: 0 16px; gap: 0; }
+  .nav-brand { margin-right: 12px; font-size: 1.1rem; }
+  .nav-brand small { display: none; }
+  .nav a.nav-link { padding: 8px 10px; font-size: 0.8rem; }
+  .closet-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 34px 20px; }
+}

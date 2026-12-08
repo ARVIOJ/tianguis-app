@@ -1,0 +1,46 @@
+<div class="page">
+  <h2>Compartir {{ closetContext.current()?.name }}</h2>
+  <p class="empty-note">
+    @if (isOwner) {
+      Invita a alguien por correo. Como editor puede agregar y modificar piezas y looks; como
+      espectador solo puede ver.
+    } @else {
+      Tienes acceso de {{ closetContext.currentRole() === 'EDITOR' ? 'edicion' : 'solo lectura' }} a
+      este closet. Solo quien lo creo puede invitar o quitar gente.
+    }
+  </p>
+
+  @if (isOwner) {
+    <div class="form-panel">
+      <div class="form-row">
+        <input [(ngModel)]="inviteEmail" placeholder="correo@ejemplo.com" type="email" />
+        <select [(ngModel)]="inviteRole">
+          <option value="EDITOR">Puede editar</option>
+          <option value="VIEWER">Solo puede ver</option>
+        </select>
+        <button (click)="invite()">Invitar</button>
+      </div>
+      @if (error()) {
+        <p class="error-text">{{ error() }}</p>
+      }
+    </div>
+  }
+
+  <h3>Quien tiene acceso</h3>
+  <ul class="look-list">
+    @for (member of members(); track member.id) {
+      <li class="look-card">
+        <p class="look-title">{{ member.email }}</p>
+        <p class="look-meta">
+          {{ member.role === 'OWNER' ? 'Dueño' : member.role === 'EDITOR' ? 'Puede editar' : 'Solo puede ver' }}
+        </p>
+        @if (isOwner && member.role !== 'OWNER') {
+          <button class="chip" (click)="remove(member)">Quitar acceso</button>
+        }
+      </li>
+    }
+    @empty {
+      <li class="empty-note">Cargando...</li>
+    }
+  </ul>
+</div>

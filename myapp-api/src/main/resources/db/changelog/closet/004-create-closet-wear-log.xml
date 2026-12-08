@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="closet-004-create-closet-wear-log" author="myapp">
+        <createTable tableName="closet_wear_log">
+            <column name="id" type="SERIAL"><constraints primaryKey="true"/></column>
+            <!-- item_id y look_id son mutuamente excluyentes, validado en el service, no aqui -->
+            <column name="item_id" type="INT"/>
+            <column name="look_id" type="INT"/>
+            <column name="worn_at" type="DATE"><constraints nullable="false"/></column>
+            <column name="occasion" type="VARCHAR(255)"/>
+            <column name="us_created" type="INT"/>
+            <column name="ts_created" type="TIMESTAMP"/>
+            <column name="us_updated" type="INT"/>
+            <column name="ts_updated" type="TIMESTAMP"/>
+            <column name="us_deleted" type="INT"/>
+            <column name="ts_deleted" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

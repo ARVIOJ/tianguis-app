@@ -1,0 +1,262 @@
+/* ============================================================
+   LOGIN — vidrio sobre penumbra
+   Un solo panel translúcido partido en dos: a la izquierda el
+   formulario sobre vidrio oscuro, a la derecha el escenario, donde el
+   vidrio deja pasar el fondo.
+   ============================================================ */
+
+.auth {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  overflow: hidden;
+}
+
+/* ---------- fondo ---------- */
+
+.auth-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Un set de fotos, no un degradado: una poza de luz cálida arriba a la
+     derecha y el resto cayendo a negro. El contraste es lo que hace que el
+     panel de vidrio se despegue del fondo. */
+  background:
+    radial-gradient(58% 46% at 70% 26%, rgba(226, 122, 62, 0.5) 0%, rgba(150, 66, 32, 0) 62%),
+    radial-gradient(90% 70% at 84% 62%, rgba(120, 48, 26, 0.34) 0%, rgba(90, 36, 20, 0) 66%),
+    radial-gradient(70% 60% at 8% 92%, rgba(38, 22, 14, 0.85) 0%, rgba(10, 8, 7, 0) 70%),
+    linear-gradient(158deg, #241810 0%, #120d0a 42%, #060504 100%);
+}
+
+/* Haz de luz diagonal: es lo que hace que se lea como un set, no como un fondo */
+.auth-beam {
+  position: absolute;
+  top: -40%;
+  left: 46%;
+  width: 26%;
+  height: 190%;
+  transform: rotate(15deg);
+  background: linear-gradient(
+    100deg,
+    rgba(255, 214, 160, 0) 0%,
+    rgba(255, 208, 152, 0.3) 46%,
+    rgba(255, 186, 122, 0.08) 72%,
+    rgba(255, 186, 122, 0) 100%
+  );
+  filter: blur(46px);
+}
+
+.auth-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(105% 88% at 58% 38%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.86) 100%);
+}
+
+/* ---------- el panel ---------- */
+
+.glass {
+  position: relative;
+  z-index: 1;
+  width: min(1060px, 100%);
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) 1fr;
+  border-radius: var(--r-xl);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(26px) saturate(1.25);
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+  box-shadow: var(--lift-3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  animation: glass-in 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@keyframes glass-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- izquierda: el formulario ---------- */
+
+.glass-form {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 38px 36px 34px;
+  background: linear-gradient(180deg, rgba(12, 10, 9, 0.74), rgba(12, 10, 9, 0.6));
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
+  min-height: 560px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.brand-dot { color: var(--editorial); }
+
+/* El cuerpo se empuja al centro vertical, como en la referencia */
+.form-body {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.form-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+
+.form-sub {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin: 0 0 26px;
+  max-width: 34ch;
+}
+
+.form-email { color: var(--ink); }
+
+.submit {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 24px;
+}
+
+.legal {
+  color: var(--ink-faint);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  margin: 20px 0 0;
+}
+
+.legal a { color: var(--ink-soft); border-bottom: 1px solid var(--hairline-2); }
+.legal a:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ---------- casillas del código ---------- */
+
+.otp {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.otp-box {
+  width: 100%;
+  padding: 0;
+  height: 56px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--r-sm);
+  caret-color: var(--brass);
+}
+
+.otp-box:focus-visible {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px rgba(201, 169, 106, 0.16);
+}
+
+/* ---------- derecha: el escenario ---------- */
+
+.glass-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 44px 48px;
+  overflow: hidden;
+  /* Un lavado clarísimo hacia la esquina: sin esto el vidrio de este lado
+     desaparece contra el fondo y el panel se ve partido en dos cajas. */
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0.075));
+}
+
+.stage-kicker {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 228, 0.5);
+  margin: 0;
+}
+
+.stage-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 0;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+}
+
+.stage-display em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--paper);
+}
+
+/* Tres tiras de papel arrancado, con la palabra impresa encima */
+.clippings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0 4px;
+}
+
+.clipping {
+  display: inline-block;
+  background: var(--paper);
+  color: var(--ink-black);
+  font-family: var(--font-poster);
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 7px 16px 8px;
+  box-shadow: var(--lift-1);
+  /* orillas rasgadas arriba y abajo */
+  clip-path: polygon(
+    0% 12%, 12% 0%, 30% 9%, 52% 1%, 74% 10%, 90% 2%, 100% 14%,
+    98% 88%, 84% 100%, 62% 91%, 42% 100%, 22% 90%, 8% 99%, 1% 86%
+  );
+}
+
+.clipping--1 { transform: rotate(-3deg); }
+.clipping--2 { transform: rotate(1.8deg); background: var(--editorial); color: var(--paper); }
+.clipping--3 { transform: rotate(-1deg); background: var(--brass); }
+
+.stage-foot {
+  color: rgba(244, 239, 228, 0.62);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  max-width: 34ch;
+  margin: 0;
+}
+
+/* ---------- responsivo ---------- */
+
+@media (max-width: 900px) {
+  .glass { grid-template-columns: 1fr; }
+  .glass-form { border-right: none; min-height: 0; padding: 30px 26px 28px; }
+  .glass-stage {
+    order: -1;
+    padding: 34px 26px 26px;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .stage-foot { display: none; }
+}
+
+@media (max-width: 420px) {
+  .otp { gap: 6px; }
+  .otp-box { height: 48px; font-size: 1.2rem; }
+}

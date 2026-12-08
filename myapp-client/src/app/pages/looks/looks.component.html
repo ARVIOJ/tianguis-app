@@ -1,0 +1,248 @@
+<div class="page board-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Mesa de trabajo</p>
+      <h1 class="display">Looks</h1>
+      <p class="lede">
+        Pega recortes sobre el tapete, adórnalo con lo que haya en el cajón y muévelo todo hasta
+        que el look cuadre. Cada prenda que sueltas aquí se agrega al look.
+      </p>
+    </div>
+
+    @if (activeLook()) {
+      <div class="head-actions">
+        <div class="stars" role="group" aria-label="Calificar el look">
+          @for (r of [1, 2, 3, 4, 5]; track r) {
+            <button
+              type="button"
+              class="star"
+              [class.on]="(activeLook()!.rating ?? 0) >= r"
+              [attr.aria-label]="r + ' de 5'"
+              (click)="rate(r)"
+            >
+              ★
+            </button>
+          }
+        </div>
+        <button class="ghost" (click)="logWear()">
+          {{ wornJustNow() ? 'Anotado ✓' : 'Me lo puse hoy' }}
+        </button>
+        <button [disabled]="!dirty() || saving()" (click)="save()">
+          {{ saving() ? 'Guardando…' : dirty() ? 'Guardar look' : 'Guardado' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  <!-- ---------------- pestañas de looks ---------------- -->
+
+  <div class="look-tabs">
+    @for (look of looks(); track look.id) {
+      <span class="look-tab" [class.on]="look.id === activeLookId()">
+        <button class="look-tab-open" (click)="openLook(look)">
+          <span class="look-tab-name">{{ look.name }}</span>
+          <span class="look-tab-count">{{ look.items.length }}</span>
+        </button>
+
+        @if (confirmingDeleteId() === look.id) {
+          <button class="look-tab-confirm" (click)="deleteLook(look)">Borrar</button>
+        } @else {
+          <button
+            class="look-tab-x"
+            [attr.aria-label]="'Borrar el look ' + look.name"
+            (click)="askDelete(look)"
+          >
+            ×
+          </button>
+        }
+      </span>
+    }
+
+    @if (creating()) {
+      <span class="look-new">
+        <input
+          [(ngModel)]="newLookName"
+          placeholder="Nombre del look"
+          (keydown.enter)="createLook()"
+          (keydown.escape)="creating.set(false)"
+        />
+        <button (click)="createLook()">Crear</button>
+      </span>
+    } @else {
+      <button class="chip" (click)="creating.set(true)">+ Nuevo look</button>
+    }
+  </div>
+
+  @if (!activeLook()) {
+    <p class="empty-note">
+      Todavía no hay ningún look. Crea uno y empieza a pegar recortes.
+    </p>
+  } @else {
+    <section class="studio">
+      <!-- ---------------- el cajón ---------------- -->
+
+      <aside class="tray">
+        <div class="drawer-tabs" role="tablist">
+          <button
+            role="tab"
+            class="drawer-tab"
+            [class.on]="drawer() === 'prendas'"
+            [attr.aria-selected]="drawer() === 'prendas'"
+            (click)="drawer.set('prendas')"
+          >
+            Prendas
+          </button>
+          <button
+            role="tab"
+            class="drawer-tab"
+            [class.on]="drawer() === 'adornos'"
+            [attr.aria-selected]="drawer() === 'adornos'"
+            (click)="drawer.set('adornos')"
+          >
+            Adornos
+          </button>
+        </div>
+
+        @if (drawer() === 'prendas') {
+          <p class="tray-hint">Toca una pieza para pegarla en el tapete.</p>
+
+          <div class="filters tray-filters">
+            <button class="chip" [class.on]="trayFilter() === ''" (click)="trayFilter.set('')">
+              Todo
+            </button>
+            @for (cat of categories; track cat.value) {
+              <button
+                class="chip"
+                [class.on]="trayFilter() === cat.value"
+                (click)="trayFilter.set(cat.value)"
+              >
+                {{ cat.label }}
+              </button>
+            }
+          </div>
+
+          <ul class="tray-list">
+            @for (item of tray(); track item.id) {
+              <li>
+                <button
+                  class="tray-item"
+                  [class.used]="onBoard(item.id)"
+                  [disabled]="onBoard(item.id)"
+                  (click)="addItem(item)"
+                >
+                  <span class="tray-thumb">
+                    <app-paper-cutout [src]="item.photoKey" [alt]="item.name" [seed]="item.id" />
+                  </span>
+                  <span class="tray-name">{{ item.name }}</span>
+                  @if (onBoard(item.id)) {
+                    <span class="tray-badge">en el tapete</span>
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="tray-empty">No hay piezas en esta categoría.</li>
+            }
+          </ul>
+        } @else {
+          <p class="tray-hint">
+            Los adornos se pueden repetir: pega los que quieras y acomódalos.
+          </p>
+
+          <ul class="sticker-grid">
+            @for (kind of stickers; track kind) {
+              <li>
+                <button
+                  class="sticker-slot"
+                  [attr.title]="stickerLabels[kind]"
+                  [attr.aria-label]="'Pegar ' + stickerLabels[kind]"
+                  (click)="addSticker(kind)"
+                >
+                  <app-sticker [kind]="kind" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </aside>
+
+      <!-- ---------------- el tapete ---------------- -->
+
+      <div class="mat-wrap">
+        <div
+          #mat
+          class="mat"
+          tabindex="0"
+          role="application"
+          aria-label="Tapete del look: arrastra las piezas para acomodarlas"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp($event)"
+          (pointercancel)="onPointerUp($event)"
+          (pointerdown)="clearSelection()"
+          (keydown)="onBoardKeydown($event)"
+        >
+          @for (piece of boardPieces(); track piece.uid) {
+            <div
+              class="chip-piece"
+              [class.is-sticker]="piece.kind === 'STICKER'"
+              [class.selected]="piece.uid === selectedUid()"
+              [style.left.%]="piece.x"
+              [style.top.%]="piece.y"
+              [style.width.%]="widthPercent(piece)"
+              [style.z-index]="piece.z + 10"
+              [style.transform]="'translate(-50%, -50%) rotate(' + piece.rot + 'deg)'"
+              (pointerdown)="onPointerDown($event, piece)"
+            >
+              @if (piece.kind === 'STICKER' && piece.sticker) {
+                <app-sticker [kind]="piece.sticker" />
+              } @else {
+                <app-paper-cutout
+                  [src]="piece.photoUrl"
+                  [alt]="piece.name"
+                  [seed]="piece.itemId ?? 0"
+                />
+              }
+
+              <!-- El marco de selección: hormigas marchando y manijas en las
+                   esquinas, igual que en un editor de collage. -->
+              @if (piece.uid === selectedUid()) {
+                <span class="marquee" aria-hidden="true">
+                  <span class="handle handle--tl"></span>
+                  <span class="handle handle--tr"></span>
+                  <span class="handle handle--bl"></span>
+                  <span class="handle handle--br"></span>
+                </span>
+                <span class="marquee-label">{{ piece.name }}</span>
+              }
+            </div>
+          } @empty {
+            <p class="mat-empty">Tu look, aquí.</p>
+          }
+        </div>
+
+        <!-- Barra flotante: solo aparece cuando hay algo seleccionado -->
+        <div class="toolbar" [class.visible]="selected() !== null">
+          <span class="toolbar-name">{{ selectedName() }}</span>
+          <span class="toolbar-sep"></span>
+          <button class="icon" title="Girar a la izquierda" (click)="rotate(-8)">↺</button>
+          <button class="icon" title="Girar a la derecha" (click)="rotate(8)">↻</button>
+          <span class="toolbar-sep"></span>
+          <button class="icon" title="Más chico" (click)="resize(0.88)">−</button>
+          <button class="icon" title="Más grande" (click)="resize(1.14)">＋</button>
+          <span class="toolbar-sep"></span>
+          <button class="icon" title="Traer al frente" (click)="bringToFront()">▲</button>
+          <button class="icon" title="Mandar atrás" (click)="sendToBack()">▼</button>
+          @if (selected()?.kind === 'STICKER') {
+            <button class="icon" title="Duplicar adorno" (click)="duplicateSelected()">⧉</button>
+          }
+          <span class="toolbar-sep"></span>
+          <button class="icon danger" title="Quitar del tapete" (click)="removeSelected()">×</button>
+        </div>
+
+        <p class="mat-hint">
+          Arrastra para mover · flechas para ajustar fino ·
+          <kbd>[</kbd> <kbd>]</kbd> para girar · <kbd>Supr</kbd> para quitar
+        </p>
+      </div>
+    </section>
+  }
+</div>

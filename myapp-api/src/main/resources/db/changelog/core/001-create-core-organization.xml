@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="core-001-create-core-organization" author="myapp">
+        <createTable tableName="core_organization">
+            <column name="id" type="SERIAL"><constraints primaryKey="true"/></column>
+            <column name="name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="us_created" type="INT"/>
+            <column name="ts_created" type="TIMESTAMP"/>
+            <column name="us_updated" type="INT"/>
+            <column name="ts_updated" type="TIMESTAMP"/>
+            <column name="us_deleted" type="INT"/>
+            <column name="ts_deleted" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

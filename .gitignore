@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+.angular/
+*.class
+.idea/
+.vscode/
+
+# Config local (PUBLIC_HOST y demas): no se versiona
+.env
