@@ -8,8 +8,6 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_API: ${{ github.repository }}/myapp-api
-  IMAGE_CLIENT: ${{ github.repository }}/myapp-client
 
 jobs:
   # ------------------------------------------------------------------ #
@@ -84,19 +82,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # ghcr.io solo acepta nombres en minusculas y el usuario de GitHub
+      # lleva mayusculas (ARVIOJ/tianguis-app), asi que la etiqueta no se
+      # puede armar con ${{ github.repository }} tal cual: el push moria
+      # con "repository name must be lowercase".
+      - name: Nombre de las imagenes en minusculas
+        run: echo "IMAGE_BASE=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      # El context es la raiz del repo, no myapp-api/: el Dockerfile del
+      # API copia el pom padre y myapp-domain, que viven fuera de esa
+      # carpeta. Es el mismo context que usa docker-compose.
       - name: Build & push api image
         uses: docker/build-push-action@v6
         with:
-          context: ./myapp-api
+          context: .
+          file: ./myapp-api/Dockerfile
           push: true
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_API }}:${{ github.sha }},${{ env.REGISTRY }}/${{ env.IMAGE_API }}:latest
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/myapp-api:${{ github.sha }},${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/myapp-api:latest
 
+      # El del cliente si es autocontenido: todo lo que copia esta dentro
+      # de myapp-client/.
       - name: Build & push client image
         uses: docker/build-push-action@v6
         with:
           context: ./myapp-client
           push: true
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_CLIENT }}:${{ github.sha }},${{ env.REGISTRY }}/${{ env.IMAGE_CLIENT }}:latest
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/myapp-client:${{ github.sha }},${{ env.REGISTRY }}/${{ env.IMAGE_BASE }}/myapp-client:latest
 
   # ------------------------------------------------------------------ #
   # 4) Deploy -- placeholder. Aqui va tu paso real: ssh a un VPS y     #
